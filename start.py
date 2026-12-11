@@ -1,8 +1,17 @@
 import random
 import pygame   
+import numpy as np
 
-cell_size = 24
-cols, rows = 25, 20
+try:
+    scores = np.loadtxt("scores.csv", delimiter=",", dtype=str, ndmin=2)
+    scores_save = dict(scores)
+except FileNotFoundError:
+    scores_save = {}
+
+last_high_score = int(scores_save.get("high_score", 0))
+
+cell_size = 30
+cols, rows = 25, 25
 moves_per_second = 10
 
 directions = {
@@ -39,11 +48,26 @@ def main():
     score = 0
     game_over = False
 
+    score_saved = False
+
     while True:
         pygame.display.set_caption(f"Snake | Points: {score}")
         if game_over:
             result = "WOW!" if food is None else "Game Over"
-            pygame.display.set_caption(f"{result} | Points: {score}")
+            high_score = max(score, last_high_score)
+
+            pygame.display.set_caption(
+                f"{result} | Points: {score} | High score: {high_score}"
+            )
+
+            if not score_saved:
+                score_save = {
+                "last_score": score,
+                "high_score": high_score,
+                }
+
+            np.savetxt("scores.csv", list(score_save.items()), delimiter=",", fmt="%s",)
+            score_saved = True
 
         next_direction = direction
 
